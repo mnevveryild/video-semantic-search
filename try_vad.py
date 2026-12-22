@@ -1,6 +1,6 @@
 import sys
 import wave
-
+from vss.audio.segmenting import merge_segments
 import torch
 from silero_vad import get_speech_timestamps, load_silero_vad
 
@@ -42,6 +42,19 @@ def main() -> None:
     print(f"Parça sayısı   : {len(segments)}")
     print(f"Toplam konuşma : {speech_total:.1f} sn / {duration:.1f} sn")
     print(f"Konuşma oranı  : {speech_total / duration:.0%}")
+    max_chunk_s = 15.0
+    chunks = merge_segments(segments, max_chunk_s=max_chunk_s)
+
+    print()
+    print(f"Birleştirilmiş bölümler (en fazla {max_chunk_s:.0f} sn):")
+    for i, chunk in enumerate(chunks, start=1):
+        length = chunk["end"] - chunk["start"]
+        print(f"{i:>3}. {chunk['start']:7.2f} - {chunk['end']:7.2f}  ({length:5.2f} sn)")
+
+    longest = max(c["end"] - c["start"] for c in chunks)
+    print("-" * 40)
+    print(f"Bölüm sayısı  : {len(chunks)}")
+    print(f"En uzun bölüm : {longest:.1f} sn")
 
 
 if __name__ == "__main__":
