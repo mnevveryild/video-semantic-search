@@ -5,21 +5,8 @@ import torch
 from silero_vad import get_speech_timestamps, load_silero_vad
 
 DEFAULT_AUDIO = "data/audio/christmas.wav"
-SAMPLE_RATE = 16000
+from vss.audio.wav import SAMPLE_RATE, load_wav
 
-
-def load_wav(path: str) -> torch.Tensor:
-    """16 bit mono WAV dosyasını -1..+1 aralığında float32 tensöre çevirir."""
-    with wave.open(path, "rb") as wav:
-        if (
-            wav.getframerate() != SAMPLE_RATE
-            or wav.getnchannels() != 1
-            or wav.getsampwidth() != 2
-        ):
-            raise ValueError("Ses 16 kHz, mono ve 16 bit olmalı.")
-        raw = wav.readframes(wav.getnframes())
-    samples = torch.frombuffer(bytearray(raw), dtype=torch.int16)
-    return samples.float() / 32768.0
 
 
 def main() -> None:
@@ -42,7 +29,7 @@ def main() -> None:
     print(f"Parça sayısı   : {len(segments)}")
     print(f"Toplam konuşma : {speech_total:.1f} sn / {duration:.1f} sn")
     print(f"Konuşma oranı  : {speech_total / duration:.0%}")
-    max_chunk_s = 15.0
+    max_chunk_s = 25.0
     chunks = merge_segments(segments, max_chunk_s=max_chunk_s)
 
     print()
