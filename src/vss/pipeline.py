@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from vss.asr.qwen import QwenTranscriber
+from vss.asr.whisper import WhisperTranscriber
 from vss.audio.extract import extract_audio
 from vss.audio.segmenting import merge_segments
 from vss.audio.vad import detect_speech
@@ -13,7 +13,7 @@ MAX_CHUNK_S = 25.0
 
 def transcribe_video(
     video_path: Path,
-    transcriber: QwenTranscriber,
+    transcriber: WhisperTranscriber,
     audio_dir: Path = Path("data/audio"),
     transcript_dir: Path = Path("data/transcripts"),
 ) -> Path:
