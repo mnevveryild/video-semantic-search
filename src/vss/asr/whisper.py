@@ -38,7 +38,10 @@ class WhisperTranscriber:
         return self._pipe.tokenizer.decode(token_ids[0]).strip("<|>")
 
     def transcribe_chunks(self, wav: torch.Tensor, chunks: list[dict]) -> list[dict]:
-        """Her bölümü ayrı transkribe eder, dil ve metinle genişletilmiş bölümleri döndürür."""
+        """Bölümleri transkribe eder, video zamanına göre zamanlı kesitler döndürür.
+
+        Bir bölümden genellikle birden fazla kesit (yaklaşık bir cümle) çıkar.
+        """
         results = []
         for chunk in chunks:
             first = int(chunk["start"] * SAMPLE_RATE)
@@ -47,9 +50,22 @@ class WhisperTranscriber:
             language = self._language or self._detect_language(samples)
             output = self._pipe(
                 {"raw": samples, "sampling_rate": SAMPLE_RATE},
+                return_timestamps=True,
                 generate_kwargs={"task": "transcribe", "language": language},
             )
-            results.append(
-                {**chunk, "language": language, "text": output["text"].strip()}
-            )
+            for piece in output["chunks"]:
+                text = piece["text"].strip()
+                if not text:
+                    continue
+                start, end = piece["timestamp"]
+                # Model son kesitin bitişini vermeyebilir veya bölüm sonunu aşabilir.
+                absolute_end = chunk["end"] if end is None else chunk["start"] + end
+                results.append(
+                    {
+                        "start": chunk["start"] + start,
+                        "end": min(absolute_end, chunk["end"]),
+                        "language": language,
+                        "text": text,
+                    }
+                )
         return results
