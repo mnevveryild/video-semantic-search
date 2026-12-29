@@ -1,0 +1,15 @@
+[
+  {"query": "çocuğun parası var mıydı", "video": "turkce.mp3", "ranges": [[38.14, 45.66]]},
+  {"query": "balon neden ağaçta kaldı", "video": "turkce.mp3", "ranges": [[124.10, 130.52]]},
+  {"query": "a child climbing a tree to get balloons", "video": "turkce.mp3", "ranges": [[97.40, 105.92]]},
+  {"query": "çocuğun yürüyecek gücü kalmamıştı", "video": "turkce.mp3", "ranges": [[59.78, 66.36]]},
+  {"query": "ağacın dikenleri bacaklarını yaraladı", "video": "turkce.mp3", "ranges": [[105.92, 114.48]]},
+  {"query": "satıcı çocuğa ne teklif etti", "video": "turkce.mp3", "ranges": [[92.38, 95.18]]},
+  {"query": "balonlar nasıl kaçtı", "video": "turkce.mp3", "ranges": [[74.30, 82.60]]},
+  {"query": "pencereye asılan çorap", "video": "christmas.mp4", "ranges": [[42.84, 50.20], [130.80, 144.40]]},
+  {"query": "why was the tree cut down", "video": "christmas.mp4", "ranges": [[31.64, 35.32]]},
+  {"query": "ağacı ışıklarla süslemek", "video": "christmas.mp4", "ranges": [[17.24, 21.14]]},
+  {"query": "yüz yaşına kadar yaşamak istemek", "video": "christmas.mp4", "ranges": [[101.20, 112.10]]},
+  {"query": "dünyayı gezip yeni yemekler denemek", "video": "christmas.mp4", "ranges": [[112.10, 121.80]]},
+  {"query": "aya bakıp hediye dilemek", "video": "christmas.mp4", "ranges": [[50.70, 59.70]]}
+]

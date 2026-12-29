@@ -2,6 +2,7 @@
 import sys
 
 from vss.embedding import Embedder
+from vss.search import search_chunks
 from vss.store import ChunkStore
 
 
@@ -11,7 +12,7 @@ def main() -> int:
         return 1
     store = ChunkStore()
     try:
-        results = store.search(Embedder().encode([sys.argv[1]])[0])
+        results = search_chunks(sys.argv[1], Embedder(), store)
     finally:
         store.close()
     if not results:
