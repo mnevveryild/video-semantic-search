@@ -7,6 +7,12 @@ from qdrant_client import QdrantClient, models
 COLLECTION = "chunks"
 
 
+def _only_video(video: str) -> models.Filter:
+    return models.Filter(
+        must=[models.FieldCondition(key="video", match=models.MatchValue(value=video))]
+    )
+
+
 class ChunkStore:
     """Parçaları vektörleriyle birlikte diskte tutar."""
 
@@ -28,13 +34,7 @@ class ChunkStore:
             )
         self._client.delete(
             COLLECTION,
-            points_selector=models.Filter(
-                must=[
-                    models.FieldCondition(
-                        key="video", match=models.MatchValue(value=video)
-                    )
-                ]
-            ),
+            points_selector=_only_video(video),
         )
         self._client.upsert(
             COLLECTION,
@@ -54,11 +54,21 @@ class ChunkStore:
             ],
         )
 
-    def search(self, vector: list[float], limit: int = 5) -> list[dict]:
-        """En yakın parçaları, skoru yüksek olandan başlayarak döndürür."""
+    def search(
+        self, vector: list[float], limit: int = 5, video: str | None = None
+    ) -> list[dict]:
+        """En yakın parçaları, skoru yüksek olandan başlayarak döndürür.
+
+        video verilirse yalnızca o videoda arar.
+        """
         if not self._client.collection_exists(COLLECTION):
             return []
-        points = self._client.query_points(COLLECTION, query=vector, limit=limit).points
+        points = self._client.query_points(
+            COLLECTION,
+            query=vector,
+            limit=limit,
+            query_filter=_only_video(video) if video else None,
+        ).points
         return [{**point.payload, "score": point.score} for point in points]
 
     def count(self) -> int:

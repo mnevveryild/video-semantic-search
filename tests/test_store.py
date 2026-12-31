@@ -33,6 +33,12 @@ def test_reindexing_removes_old_chunks_of_that_video_only(store):
     assert sorted(r["text"] for r in store.search([1.0, 0.0])) == ["w", "yeni"]
 
 
+def test_search_can_be_limited_to_one_video(store):
+    store.replace_video("v.mp4", [chunk(0, "a")], [[1.0, 0.0]])
+    store.replace_video("w.mp4", [chunk(0, "w")], [[0.5, 0.5]])
+    assert [r["text"] for r in store.search([1.0, 0.0], video="w.mp4")] == ["w"]
+
+
 def test_data_survives_reopening(tmp_path):
     first = ChunkStore(tmp_path / "qdrant")
     first.replace_video("v.mp4", [chunk(0, "a")], [[1.0, 0.0]])

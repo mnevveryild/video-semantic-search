@@ -19,10 +19,14 @@ def drop_overlapping(results: list[dict]) -> list[dict]:
 
 
 def search_chunks(
-    query: str, embedder: Embedder, store: ChunkStore, limit: int = 5
+    query: str,
+    embedder: Embedder,
+    store: ChunkStore,
+    limit: int = 5,
+    video: str | None = None,
 ) -> list[dict]:
     """Soruya en yakın, birbiriyle çakışmayan en fazla limit kadar parçayı döndürür."""
     vector = embedder.encode([query])[0]
     # Ayıklama sonuçları azaltacağı için gerekenden fazla aday istiyoruz.
-    candidates = store.search(vector, limit=limit * 3)
+    candidates = store.search(vector, limit=limit * 3, video=video)
     return drop_overlapping(candidates)[:limit]
