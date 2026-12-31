@@ -1,10 +1,9 @@
 import json
-import time
 
 import pytest
 from fastapi.testclient import TestClient
 
-from vss.api import create_app, make_video_id
+from vss.api import create_app
 from vss.store import ChunkStore
 
 
@@ -17,41 +16,6 @@ class KeywordEmbedder:
 
 def chunk(i, text):
     return {"id": i, "start": i * 20.0, "end": i * 20.0 + 10, "language": "tr", "text": text}
-
-
-def fake_transcribe(video_path, data_dir):
-    if video_path.read_bytes() == b"bozuk":
-        raise RuntimeError("ses okunamadı")
-    path = data_dir / f"{video_path.stem}-transcript.json"
-    segment = {"id": 0, "start": 5.0, "end": 9.0, "language": "tr", "text": "çorap"}
-    transcript = {"video": video_path.name, "duration_s": 9.0, "segments": [segment]}
-    path.write_text(json.dumps(transcript), encoding="utf-8")
-    return path
-
-
-def fake_describe(transcript, vectors):
-    return {
-        "video": transcript["video"],
-        "duration_s": transcript["duration_s"],
-        "language": "tr",
-        "summary": "özet",
-        "tags": [],
-        "topics": [],
-        "chapters": [],
-    }
-
-
-def upload(client, name, content=b"veri"):
-    return client.post("/api/videos", files={"file": (name, content)})
-
-
-def wait_for_job(client, video_id):
-    for _ in range(100):
-        job = next(j for j in client.get("/api/jobs").json() if j["video_id"] == video_id)
-        if job["status"] in ("done", "failed"):
-            return job
-        time.sleep(0.05)
-    raise TimeoutError(video_id)
 
 
 @pytest.fixture
@@ -81,7 +45,7 @@ def client(tmp_path):
     (tmp_path / "raw" / "a.mp4").write_bytes(b"0123456789")
     (tmp_path / "gizli.json").write_text("{}", encoding="utf-8")
 
-    with TestClient(create_app(tmp_path, embedder, fake_transcribe, fake_describe)) as client:
+    with TestClient(create_app(tmp_path, embedder)) as client:
         yield client
 
 
@@ -119,38 +83,3 @@ def test_media_supports_seeking(client):
 
 def test_missing_media_gives_404(client):
     assert client.get("/api/videos/b/media").status_code == 404
-
-
-def test_uploaded_video_becomes_searchable(client):
-    response = upload(client, "Yeni Video.mp4")
-    assert (response.status_code, response.json()["video_id"]) == (202, "yeni-video")
-    assert wait_for_job(client, "yeni-video")["status"] == "done"
-    results = client.get("/api/search", params={"q": "çorap", "video_id": "yeni-video"})
-    assert results.json()[0]["start"] == 5.0
-
-
-def test_failed_job_reports_error_and_can_be_retried(client):
-    upload(client, "c.mp4", b"bozuk")
-    job = wait_for_job(client, "c")
-    assert (job["status"], job["error"]) == ("failed", "ses okunamadı")
-    assert client.get("/api/videos/c").status_code == 404
-    assert upload(client, "c.mp4").status_code == 202
-
-
-def test_bad_uploads_are_rejected(client):
-    assert upload(client, "virus.exe").status_code == 415
-    assert upload(client, "a.mp4").status_code == 409
-    assert upload(client, "bos.mp4", b"").status_code == 422
-
-
-@pytest.mark.parametrize(
-    ("filename", "expected"),
-    [
-        ("İstanbul Işık.mp4", "istanbul-işık"),
-        ("../../gizli.mp4", "gizli"),
-        ("C:\\x\\ders_1.mp4", "ders-1"),
-        ("???.mp4", "video"),
-    ],
-)
-def test_video_id_is_safe(filename, expected):
-    assert make_video_id(filename) == expected
