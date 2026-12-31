@@ -17,7 +17,10 @@ class ChunkStore:
     """Parçaları vektörleriyle birlikte diskte tutar."""
 
     def __init__(self, path: Path = Path("data/qdrant")):
-        self._client = QdrantClient(path=str(path))
+        # API ve arka plan işçisi farklı thread'lerden erişir, sırayı çağıran kilitle sağlar.
+        self._client = QdrantClient(
+            path=str(path), force_disable_check_same_thread=True
+        )
 
     def replace_video(
         self, video: str, chunks: list[dict], vectors: list[list[float]]

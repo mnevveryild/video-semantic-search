@@ -105,6 +105,13 @@ def ask[T: BaseModel](
     return schema.model_validate_json(body["message"]["content"]), body
 
 
+def unload(model: str) -> None:
+    """Modeli bellekten çıkarır, yoksa Ollama onu 5 dakika daha tutar."""
+    httpx.post(
+        f"{OLLAMA_URL}/api/generate", json={"model": model, "keep_alive": 0}, timeout=60
+    )
+
+
 def build_metadata(
     transcript: dict, vectors: list[list[float]], model: str = DEFAULT_MODEL
 ) -> dict:
@@ -139,6 +146,7 @@ def build_metadata(
     if video is None:
         text = "\n".join(chapter["description"] for chapter in chapters)
         video, _ = ask(VIDEO_PROMPT, text, language, VideoMetadata, model)
+    unload(model)
 
     return {
         "video": transcript["video"],
