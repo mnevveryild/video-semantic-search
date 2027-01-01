@@ -55,6 +55,7 @@ class SearchResult(BaseModel):
     end: float
     text: str
     score: float
+    relevant: bool
 
 
 class Job(BaseModel):
